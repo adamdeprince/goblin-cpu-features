@@ -1,0 +1,78 @@
+[build-system]
+requires = [
+  "scikit-build-core>=0.10",
+  "nanobind>=2.0",
+]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "goblin-cpu-features"
+version = "0.1.0"
+description = "Cross-platform CPU feature detection as a frozenset of enum flags for SIMD backend selection."
+readme = "README.md"
+requires-python = ">=3.9,<3.15"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Adam DePrince" }]
+keywords = ["cpu", "simd", "features", "cpuid", "avx", "neon", "sve", "rvv"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: BSD :: FreeBSD",
+  "Operating System :: POSIX :: SunOS/Solaris",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: C++",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: System :: Hardware",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/adeprince/goblin-cpu-features"
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "cmake>=3.26",
+  "cibuildwheel>=3.0",
+  "ninja>=1.11",
+  "pytest>=8.0",
+  "ruff>=0.5",
+]
+
+[tool.scikit-build]
+minimum-version = "0.10"
+build-dir = "build/{wheel_tag}"
+cmake.build-type = "Release"
+editable.mode = "redirect"
+wheel.packages = ["src/goblin_cpu_features"]
+
+[tool.cibuildwheel]
+build = "cp3{9,10,11,12,13,14}-{manylinux,musllinux}_x86_64"
+container-engine = "podman"
+test-requires = "pytest"
+test-command = [
+  "python -c 'import goblin_cpu_features as f; assert len(f.detect()) <= f.feature_count()'",
+  "pytest {project}/tests",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
